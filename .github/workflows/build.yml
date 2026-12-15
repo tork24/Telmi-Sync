@@ -41,6 +41,16 @@ jobs:
       - name: Install
         run: yarn install --network-timeout 600000
 
+      # extraResources holds the tools of every platform (7zip, piper...): keep only this one.
+      # The Mac / Linux libraries are symlinks that cannot be packaged on Windows.
+      - name: Keep only the resources of this platform
+        shell: bash
+        run: |
+          keep=${{ runner.os == 'Windows' && 'win32' || 'linux' }}
+          for platform in darwin linux win32; do
+            if [ "$platform" != "$keep" ]; then rm -rf extraResources/*/"$platform"; fi
+          done
+
       - name: Build
         shell: bash
         env:
