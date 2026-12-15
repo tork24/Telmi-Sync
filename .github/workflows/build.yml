@@ -1,0 +1,80 @@
+# Build Telmi Sync (Windows installer and Linux AppImage) and publish them in the GitHub releases.
+# - push on master: the "dev" pre-release is replaced by the new build
+# - push of a tag v*: a release with this name is created
+name: Build Telmi Sync
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+
+      - name: Install
+        run: yarn install --network-timeout 600000
+
+      - name: Build
+        shell: bash
+        env:
+          # react-scripts fails on the lint warnings when CI is set
+          CI: false
+        run: |
+          yarn react-scripts build
+          yarn electron-builder --x64 --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: telmi-sync-${{ matrix.os }}
+          path: |
+            electron/dist/*.exe
+            electron/dist/*.AppImage
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish the dev pre-release
+        if: github.ref_type == 'branch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete dev --cleanup-tag --yes || true
+          gh release create dev dist/* --prerelease --target "$GITHUB_SHA" \
+            --title "Dev build" \
+            --notes "Last build of the master branch (${GITHUB_SHA::7}). Windows: .exe installer, Linux: .AppImage."
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --generate-notes \
+            || gh release upload "$GITHUB_REF_NAME" dist/* --clobber
