@@ -245,6 +245,7 @@ const fr = {
   'story-download': 'Téléchargement de l\'histoire',
   'story-format-invalid': 'Format d\'histoire invalide',
   'story-studio-format-invalid': 'Format d\'histoire STUdio invalide',
+  'story-flam-format-invalid': 'Format d\'histoire Flam invalide',
   'story-edit': 'Editer l\'histoire',
   'story-delete': 'Supprimer l\'histoire',
   'story-delete-confirm': 'Êtes-vous sûr de vouloir supprimer l\'histoire <strong>"{0}"</strong> ?',

@@ -82,6 +82,14 @@ runProcess(mainWindow, path.join('Store', 'StoreDownload.js'), [param],
 - Main → renderer : `mainWindow.webContents.send('evenement-data', data)` ; le renderer écoute avec `useElectronListener('evenement-data', cb, deps)`.
 - **Convention de noms** : `xxx-get` (demande) → `xxx-data` (réponse). Ex. `store-rssfeed-get` → `store-rssfeed-data`.
 
+## Histoires Flam (Lunii)
+
+Import des packs Flam déchiffrés (`.plain.pk`, zip ou dossier contenant `main.lua`, `script/`, `img/`, `sounds/`, `info.plain`, `uuid.bin`) :
+- Détection : `ConvertZip.js` (`main.lua` / `info.plain` / `uuid.bin`), `ConvertFolder.js` (`main.lua` + `script/`), extension `.pk` acceptée dans `ImportProcess.js`
+- Conversion : `Processes/Import/ConvertFolderFlam.js` — scripts copiés dans `flam/` (padding NUL retiré), `sounds/` → `audios/`, `img/**.lif` → `images/**.png` (décodeur LIF et encodeur PNG sans dépendance : `Processes/Import/Helpers/LifFile.js`), `title.png` composé depuis la couverture, `title.mp3` = audio du premier `title-card`, catégorie `Flam`, `nodes.json` minimal
+- Les histoires sont jouées par le lecteur Flam de Telmi OS (scripts Lua exécutés tels quels) ; elles sont exclues de la fusion d'histoires (`StoriesMerge.js`)
+- `StoryTransfer.js` et `ConvertFolderTelmi.js` créent les sous-dossiers (`images/script/`, `flam/script/`)
+
 ## Données
 
 - **Stores** : `getStoresPath('stores.json')` — liste des stores JSON distants (défauts : Telmi Interactive, Litteratureaudio.com + stores RSS ajoutés par l'utilisateur).

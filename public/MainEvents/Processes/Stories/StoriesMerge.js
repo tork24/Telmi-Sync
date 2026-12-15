@@ -82,6 +82,11 @@ function main(jsonPath) {
     (storiesAcc, story, storyIndex) => {
       process.stdout.write('*stories-analysis*' + (storyIndex + 1) + '*' + storiesMerge.stories.length + '*')
 
+      // Flam stories are run by the Flam reader of Telmi OS: they can not be merged
+      if (fs.existsSync(path.join(story.path, 'flam', 'main.lua'))) {
+        return storiesAcc
+      }
+
       const storyData = JSON.parse(fs.readFileSync(path.join(story.path, 'nodes.json'), 'utf8'))
 
       if (Array.isArray(storyData.inventory) && storyData.inventory.length > 0) {

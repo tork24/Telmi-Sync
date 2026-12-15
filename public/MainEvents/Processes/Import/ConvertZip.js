@@ -11,6 +11,7 @@ const
   FORMAT_TELMI = 3,
   FORMAT_STORYPACK = 4,
   FORMAT_AUDIO_LIST = 5,
+  FORMAT_FLAM = 6,
 
   findDirectory = (list) => {
     const
@@ -63,6 +64,11 @@ const
         case 'main-title.webp':
           setSubdirectory(FORMAT_STORYPACK, f.dir)
           break
+        case 'main.lua':
+        case 'info.plain':
+        case 'uuid.bin':
+          setSubdirectory(FORMAT_FLAM, f.dir)
+          break
         case 'stories-image.jpg':
         case 'stories-image.jpeg':
         case 'stories-image.gif':
@@ -80,7 +86,8 @@ const
         dir.format === FORMAT_STUDIO ||
         dir.format === FORMAT_AUDIO_LIST ||
         ((dir.format === FORMAT_FS || dir.format === FORMAT_TELMI) && dir.fileCount === 4) ||
-        (dir.format === FORMAT_STORYPACK && dir.fileCount >= 2)
+        (dir.format === FORMAT_STORYPACK && dir.fileCount >= 2) ||
+        (dir.format === FORMAT_FLAM && dir.fileCount >= 2)
       ) {
         return [dir.format, dir.dir]
       }

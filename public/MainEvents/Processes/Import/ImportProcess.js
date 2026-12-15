@@ -20,6 +20,7 @@ function main (srcPath) {
     switch (path.extname(srcPath).toLowerCase()) {
       case '.zip':
       case '.7z':
+      case '.pk':
         convertZip(srcPath)
         break
       case '.mp3':

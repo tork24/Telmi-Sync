@@ -34,6 +34,7 @@ function convertFolderTelmi(srcStoryPath) {
       continue
     }
 
+    createPathDirectories(path.dirname(dstFile))
     fs.copyFileSync(srcFile, dstFile)
   }
   process.stdout.write('success')

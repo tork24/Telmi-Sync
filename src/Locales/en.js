@@ -245,6 +245,7 @@ const en = {
   'story-download': 'Downloading the story',
   'story-format-invalid': 'Invalid story format',
   'story-studio-format-invalid': 'Invalid STUdio story format',
+  'story-flam-format-invalid': 'Invalid Flam story format',
   'story-edit': 'Edit the story',
   'story-delete': 'Delete the story',
   'story-delete-confirm': 'Are you sure you want to delete the story <strong>"{0}"</strong> ?',

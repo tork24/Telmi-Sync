@@ -5,6 +5,7 @@ import convertFolderFS from './ConvertFolderFS.js'
 import convertFolderTelmi from './ConvertFolderTelmi.js'
 import convertFolderStoryPack from './ConvertFolderStoryPack.js'
 import convertFolderAudioList from './ConvertFolderAudioList.js'
+import convertFolderFlam from './ConvertFolderFlam.js'
 
 const
   FORMAT_UNKNOW = -1,
@@ -13,6 +14,7 @@ const
   FORMAT_TELMI = 3,
   FORMAT_STORYPACK = 4,
   FORMAT_AUDIO_LIST = 5,
+  FORMAT_FLAM = 6,
 
   hasDirectory = (parentPath, dirName) => {
     const dirPath = path.join(parentPath, dirName)
@@ -25,6 +27,14 @@ const
   },
 
   storyFormatDetector = (path) => {
+    if (
+      hasFile(path, 'main.lua') &&
+      hasDirectory(path, 'script') &&
+      (hasDirectory(path, 'img') || hasDirectory(path, 'sounds'))
+    ) {
+      return FORMAT_FLAM
+    }
+
     if (
       hasDirectory(path, 'assets') &&
       hasFile(path, 'story.json')
@@ -112,6 +122,9 @@ function convertFolder (storyPath, storyName) {
       break
     case FORMAT_AUDIO_LIST:
       convertFolderAudioList(storyPath, storyName)
+      break
+    case FORMAT_FLAM:
+      convertFolderFlam(storyPath, storyName)
       break
     default:
       process.stderr.write('story-format-invalid')
