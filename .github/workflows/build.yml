@@ -30,6 +30,14 @@ jobs:
           node-version: 22
           cache: yarn
 
+      # the node-gyp bundled with Node 22 does not know the Visual Studio 2026 of the Windows runners:
+      # drivelist (native module) is compiled with the latest node-gyp
+      - name: Use the latest node-gyp
+        shell: bash
+        run: |
+          npm install -g node-gyp@latest
+          echo "npm_config_node_gyp=$(npm root -g)/node-gyp/bin/node-gyp.js" >> "$GITHUB_ENV"
+
       - name: Install
         run: yarn install --network-timeout 600000
 
@@ -40,7 +48,8 @@ jobs:
           CI: false
         run: |
           yarn react-scripts build
-          yarn electron-builder --x64 --publish never
+          # drivelist uses N-API: the module compiled for Node also runs in Electron, no rebuild needed
+          yarn electron-builder --x64 --publish never -c.npmRebuild=false
 
       - uses: actions/upload-artifact@v4
         with:
