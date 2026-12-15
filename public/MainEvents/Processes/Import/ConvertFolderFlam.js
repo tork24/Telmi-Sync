@@ -1,7 +1,10 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import {createPathDirectories, isDirectory, rmDirectory} from '../../Helpers/Files.js'
-import {getStoriesPath} from '../Helpers/AppPaths.js'
+import {getStoriesPath, initTmpPath} from '../Helpers/AppPaths.js'
+import {getTelmiSyncParams} from '../Helpers/TelmiSyncParams.js'
+import {piperTTS} from '../BinFiles/PiperTTSCommand.js'
+import {convertAudioToMp3} from '../BinFiles/FFmpegCommand.js'
 import {createMetadataFile, generateDirNameStory} from '../../Helpers/Stories.js'
 import {composeImage, decodeLif, encodePng, resizeImage} from './Helpers/LifFile.js'
 
@@ -10,7 +13,8 @@ import {composeImage, decodeLif, encodePng, resizeImage} from './Helpers/LifFile
 //   flam/main.lua, flam/script/*.lua : story scripts
 //   images/**.png                    : img/**.lif converted to png (Flam resolution: 320x240)
 //   audios/**.mp3                    : sounds/**.mp3
-// title.png, title.mp3, metadata.json and a minimal nodes.json are generated for the Telmi stories list.
+// title.png (Flam library cover), title.mp3 (title spoken by Piper), metadata.json and a minimal nodes.json
+// are generated for the Telmi stories list.
 
 const
   FLAM_CATEGORY = 'Flam',
@@ -109,18 +113,37 @@ const
     return result
   },
 
-  // the cover of the Flam library (not used by the scripts), or the title card image
+  // the cover of the Flam library (not used by the scripts): the album cover (512px, then high definition),
+  // else the library thumbnail, else the title card image
   findCover = (lifFiles, titleCardImg) => {
     const
-      covers = lifFiles.filter((f) => /512px|cover_img|couverture/i.test(f) && !/(^|\/)script\//.test(f)),
-      preferred = covers.find((f) => /512px/i.test(f)) || covers[0]
-    if (preferred !== undefined) {
-      return preferred
+      rootFiles = lifFiles.filter((f) => !f.includes('/') && !/player_cover/i.test(f)),
+      cover = [
+        /512px/i,
+        /couverture|cover_img|album|[-_]HD[-_.]/i,
+        /^thumbnail(_v\d+)?\.lif$/i,
+        /cover/i
+      ].reduce((acc, regexp) => acc || rootFiles.find((f) => regexp.test(f)), undefined)
+    if (cover !== undefined) {
+      return cover
     }
     if (titleCardImg !== null && lifFiles.includes(titleCardImg)) {
       return titleCardImg
     }
-    return lifFiles.find((f) => /cover/i.test(f)) || null
+    return null
+  },
+
+  // the name of the story spoken by the Telmi Sync voice (Piper): the Flam stories have no spoken title,
+  // their title card sound is often a short jingle
+  speakTitle = async (title, dstMp3) => {
+    const
+      params = getTelmiSyncParams(),
+      ttsPath = initTmpPath('pipertts-flam'),
+      jsonPath = path.join(ttsPath, 'tts.json'),
+      wavPath = path.join(ttsPath, 'title.wav')
+    fs.writeFileSync(jsonPath, JSON.stringify({text: title, output_file: wavPath}))
+    await piperTTS(jsonPath, params.piper.voice, params.piper.speaker)
+    await convertAudioToMp3(wavPath, dstMp3, true, false)
   },
 
   nextTick = () => new Promise((resolve) => setImmediate(resolve))
@@ -211,7 +234,13 @@ async function convert (srcPath, storyName) {
   if (titleAudio === undefined) {
     throw new Error('story-flam-format-invalid')
   }
-  fs.copyFileSync(path.join(srcSoundsPath, titleAudio), path.join(dstPath, 'title.mp3'))
+  try {
+    await speakTitle(info.title, path.join(dstPath, 'title.mp3'))
+  } catch (e) {
+    // no voice: sound of the title card
+    process.stdout.write('*error-warning*title.mp3*' + String(e || 'piper').replaceAll('*', '') + '*')
+    fs.copyFileSync(path.join(srcSoundsPath, titleAudio), path.join(dstPath, 'title.mp3'))
+  }
 
   // minimal Telmi graph (the story is played by the Flam reader of Telmi OS)
   fs.writeFileSync(path.join(dstPath, 'nodes.json'), JSON.stringify({
