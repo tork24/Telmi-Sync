@@ -1,5 +1,6 @@
 import { getProcessParams } from '../Helpers/ProcessParams.js'
-import { downloadFile, requestJson } from '../../Helpers/Request.js'
+import { downloadFile } from '../../Helpers/Request.js'
+import { getLatestRelease, TELMI_OS_REPOSITORY } from '../../Helpers/Releases.js'
 import { parseTelmiOSAutorun } from '../../Helpers/InfFiles.js'
 import { isNewerVersion } from '../../Helpers/Version.js'
 import * as path from 'path'
@@ -15,13 +16,11 @@ async function main (drive) {
     return process.stdout.write('telmios-not-found')
   }
 
-  const json = await requestJson('https://api.github.com/repos/DantSu/Telmi-story-teller/releases', {})
+  const lts = await getLatestRelease(TELMI_OS_REPOSITORY)
 
-  if (!json.length) {
+  if (lts === null) {
     return process.stdout.write('success')
   }
-
-  const lts = json[0]
 
   if (!isNewerVersion(telmiOS.version, lts.tag_name)) {
     return process.stdout.write('success')

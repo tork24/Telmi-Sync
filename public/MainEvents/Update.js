@@ -1,5 +1,5 @@
 import { app, ipcMain } from 'electron'
-import { requestJson } from './Helpers/Request.js'
+import { getLatestRelease, TELMI_SYNC_REPOSITORY } from './Helpers/Releases.js'
 import { isNewerVersion } from './Helpers/Version.js'
 
 function mainEventUpdate (mainWindow) {
@@ -10,11 +10,11 @@ function mainEventUpdate (mainWindow) {
   ipcMain.on(
     'check-update',
     async () => {
-      const json = await requestJson('https://api.github.com/repos/DantSu/Telmi-Sync/releases', {})
-      if (!json.length || !isNewerVersion(app.getVersion(), json[0].tag_name)) {
+      const lts = await getLatestRelease(TELMI_SYNC_REPOSITORY)
+      if (lts === null || !isNewerVersion(app.getVersion(), lts.tag_name)) {
         return
       }
-      mainWindow.webContents.send('check-update-data', 'https://telmi.fr/#download')
+      mainWindow.webContents.send('check-update-data', lts.html_url)
     }
   )
 }

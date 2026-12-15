@@ -1,12 +1,12 @@
 # Build Telmi Sync (Windows installer and Linux AppImage) and publish them in the GitHub releases.
 # - push on master: the "dev" pre-release is replaced by the new build
-# - push of a tag v*: a release with this name is created
+# - push of a tag (the version, e.g. 0.19.0-flam): a release with this name is created
 name: Build Telmi Sync
 
 on:
   push:
     branches: [master]
-    tags: ['v*']
+    tags: ['[0-9]*']
   workflow_dispatch:
 
 permissions:

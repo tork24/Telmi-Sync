@@ -88,6 +88,7 @@ Import des packs Flam déchiffrés (`.plain.pk`, zip ou dossier contenant `main.
 - Détection : `ConvertZip.js` (`main.lua` / `info.plain` / `uuid.bin`), `ConvertFolder.js` (`main.lua` + `script/`), extension `.pk` acceptée dans `ImportProcess.js`
 - Conversion : `Processes/Import/ConvertFolderFlam.js` — scripts copiés dans `flam/` (padding NUL retiré), `sounds/` → `audios/`, `img/**.lif` → `images/**.png` (décodeur LIF et encodeur PNG sans dépendance : `Processes/Import/Helpers/LifFile.js`), `title.png` composé depuis la couverture, `title.mp3` = audio du premier `title-card`, catégorie `Flam`, `nodes.json` minimal
 - Les histoires sont jouées par le lecteur Flam de Telmi OS (scripts Lua exécutés tels quels) ; elles sont exclues de la fusion d'histoires (`StoriesMerge.js`)
+- Version Flam (fork `tork24`) : mises à jour de Telmi OS, création de carte SD et mise à jour de Telmi Sync lisent les releases des forks (`Helpers/Releases.js`, pré-release « dev » ignorée). Les tags de release sont la version sans `v` (ex. `0.19.0-flam`), et les assets Telmi OS doivent s'appeler `TelmiOS_v<tag>.zip` / `TelmiOS_v<tag>-update.zip`
 - `StoryTransfer.js` et `ConvertFolderTelmi.js` créent les sous-dossiers (`images/script/`, `flam/script/`)
 
 ## Données

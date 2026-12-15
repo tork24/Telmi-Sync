@@ -3,7 +3,8 @@ import fs from 'fs'
 import path from 'path'
 import {getProcessParams} from '../Helpers/ProcessParams.js'
 import {getExtraResourcesPath, initTmpPath} from '../Helpers/AppPaths.js'
-import {downloadFile, requestJson} from '../../Helpers/Request.js'
+import {downloadFile} from '../../Helpers/Request.js'
+import {getLatestRelease, TELMI_OS_REPOSITORY} from '../../Helpers/Releases.js'
 import {unpack} from '../BinFiles/7zipCommands.js'
 
 const
@@ -50,13 +51,11 @@ async function main(drive) {
         return
       }
 
-      const json = await requestJson('https://api.github.com/repos/DantSu/Telmi-story-teller/releases', {})
+      const lts = await getLatestRelease(TELMI_OS_REPOSITORY)
 
-      if (!json.length) {
+      if (lts === null) {
         return process.stdout.write('success')
       }
-
-      const lts = json[0]
 
       for (const asset of lts.assets) {
         if (asset.name === 'TelmiOS_v' + lts.tag_name + '.zip') {
