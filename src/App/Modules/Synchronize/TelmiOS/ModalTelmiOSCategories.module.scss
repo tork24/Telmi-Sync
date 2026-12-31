@@ -1,0 +1,210 @@
+@use "src/App/variables" as *;
+
+.list {
+  list-style: none;
+  margin: 8px 0 0 0;
+  padding: 0 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 64vh;
+  overflow-y: auto;
+}
+
+.row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: $black20;
+  border-left: 4px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.rowGrouped {
+  border-left-color: $green2;
+  background-color: rgba($green2, 0.12);
+}
+
+.thumb {
+  width: 64px;
+  height: 48px;
+  border-radius: 4px;
+  object-fit: cover;
+  flex: 0 0 64px;
+  background-color: $blueDark;
+}
+
+.thumbPlaceholder {
+  width: 64px;
+  height: 48px;
+  border-radius: 4px;
+  flex: 0 0 64px;
+  background-color: $blueDark;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $white60;
+  font-size: 11px;
+}
+
+.info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+}
+
+.name {
+  font-weight: bold;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  font-size: 12px;
+  color: $white60;
+}
+
+.labelInput {
+  background-color: $black40;
+  color: $white;
+  border: 1px solid $white30;
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-size: 13px;
+  width: 100%;
+  margin-top: 4px;
+  -webkit-user-select: text;
+  user-select: text;
+
+  &:focus {
+    border-color: $blue;
+  }
+
+  &::placeholder {
+    color: $white50;
+  }
+}
+
+.toggleLabel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  min-width: 110px;
+  color: $white70;
+}
+
+.toggleLabelOn {
+  color: $green4;
+  font-weight: bold;
+}
+
+.switchInput {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.switchTrack {
+  position: relative;
+  display: inline-block;
+  width: 42px;
+  height: 22px;
+  border-radius: 11px;
+  background-color: $white30;
+  transition: background-color 0.2s ease;
+  flex: 0 0 42px;
+}
+
+.switchThumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: $white;
+  transition: transform 0.2s ease;
+}
+
+.switchInput:checked + .switchTrack {
+  background-color: $green2;
+}
+
+.switchInput:checked + .switchTrack .switchThumb {
+  transform: translateX(20px);
+}
+
+.switchInput:focus-visible + .switchTrack {
+  outline: 2px solid $blue;
+  outline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.playButton {
+  font-size: 14px;
+  padding: 6px 8px;
+}
+
+.deleteButton {
+  font-size: 14px;
+  padding: 6px 8px;
+  color: $red2;
+
+  &:hover {
+    color: $red;
+  }
+}
+
+.statusBanner {
+  margin: 8px 0 12px 0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  word-break: break-word;
+}
+
+.statusRunning {
+  background-color: rgba($blue2, 0.18);
+  border: 1px solid $blue2;
+  color: $white;
+}
+
+.statusSuccess {
+  background-color: rgba($green2, 0.18);
+  border: 1px solid $green2;
+  color: $white;
+}
+
+.statusError {
+  background-color: rgba($red, 0.2);
+  border: 1px solid $red;
+  color: $white;
+}
+
+.empty {
+  font-style: italic;
+  color: $white60;
+  text-align: center;
+  padding: 20px;
+}

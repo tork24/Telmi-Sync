@@ -11,6 +11,11 @@ const
     const musicPath = path.join(usbPath, 'Music')
     createPathDirectories(musicPath)
     return musicPath
+  },
+  getTelmiOSCategoriesPath = (usbPath) => {
+    const categoriesPath = path.join(usbPath, 'Categories')
+    createPathDirectories(categoriesPath)
+    return categoriesPath
   }
 
-export { getTelmiOSMusicPath, getTelmiOSStoriesPath }
+export { getTelmiOSMusicPath, getTelmiOSStoriesPath, getTelmiOSCategoriesPath }

@@ -11,6 +11,9 @@ const
 
   readTelmiOSParameters = (telmiDevice) => {
     telmiDevice.telmiOS.parameters = JSON.parse(fs.readFileSync(getPathTelmiOsParameters(telmiDevice.drive)).toString('utf8'))
+    if (telmiDevice.telmiOS.parameters.storyGroupByCategory === undefined) {
+      telmiDevice.telmiOS.parameters.storyGroupByCategory = true
+    }
     const pathFlashLogo = getPathTelmiOsFlashLogo(telmiDevice.drive)
     if(fs.existsSync(pathFlashLogo)) {
       telmiDevice.telmiOS.parameters.bootSplashscreen = fs.readFileSync(pathFlashLogo).toString('utf-8')

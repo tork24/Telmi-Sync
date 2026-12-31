@@ -24,7 +24,8 @@ function ModalTelmiOSParamsForm ({parameters, onValidate, onClose}) {
     inputRef8 = useRef(),
     inputRef9 = useRef(),
     inputRef10 = useRef(),
-    inputRef11 = useRef()
+    inputRef11 = useRef(),
+    inputRef12 = useRef()
   return <ModalLayoutPadded isClosable={true}
                             onClose={onClose}>
     <ModalTitle>{getLocale('telmios-parameters')} :</ModalTitle>
@@ -103,6 +104,11 @@ function ModalTelmiOSParamsForm ({parameters, onValidate, onClose}) {
                         id="story-display-tiles"
                         defaultValue={parameters.storyDisplayTiles}
                         ref={inputRef7}/>
+            <InputCheckbox label={getLocale('story-group-by-category')}
+                        key="story-group-by-category"
+                        id="story-group-by-category"
+                        defaultValue={parameters.storyGroupByCategory !== false}
+                        ref={inputRef12}/>
             <InputCheckbox label={getLocale('story-enable-night-mode')}
                         key="story-enable-night-mode"
                         id="story-enable-night-mode"
@@ -146,7 +152,8 @@ function ModalTelmiOSParamsForm ({parameters, onValidate, onClose}) {
                                        inputRef8,
                                        inputRef9,
                                        inputRef10,
-                                       inputRef11
+                                       inputRef11,
+                                       inputRef12
                                      ],
                                      (values) => {
                                        onValidate({
@@ -162,7 +169,8 @@ function ModalTelmiOSParamsForm ({parameters, onValidate, onClose}) {
                                          storyDisableNightMode: !values[8],
                                          storyDisableTimeline: !values[9],
                                          musicDisableRepeatModes: !values[10],
-                                         bootSplashscreen: values[11]
+                                         bootSplashscreen: values[11],
+                                         storyGroupByCategory: values[12]
                                        })
                                        onClose()
                                      }

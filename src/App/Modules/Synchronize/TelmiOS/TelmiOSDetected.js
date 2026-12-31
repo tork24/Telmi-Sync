@@ -3,8 +3,10 @@ import { useLocale } from '../../../Components/Locale/LocaleHooks.js'
 import { useModal } from '../../../Components/Modal/ModalHooks.js'
 import ButtonIconAnglesLeft from '../../../Components/Buttons/Icons/ButtonIconAnglesLeft.js'
 import ButtonIconGear from '../../../Components/Buttons/Icons/ButtonIconGear.js'
+import ButtonIconGrip from '../../../Components/Buttons/Icons/ButtonIconGrip.js'
 import ButtonIconEject from '../../../Components/Buttons/Icons/ButtonIconEject.js'
 import ModalTelmiOSParamsForm from './ModalTelmiOSParamsForm.js'
+import ModalTelmiOSCategories from './ModalTelmiOSCategories.js'
 
 import styles from '../Synchronize.module.scss'
 import ModalTelmiOSEject from './ModalTelmiOSEject.js'
@@ -17,6 +19,20 @@ function TelmiOSDetected ({telmiOS, onTransfer, children}) {
   const
     {getLocale} = useLocale(),
     {addModal, rmModal} = useModal(),
+    versionLabel = telmiOS.telmiOS.version.major + '.' + telmiOS.telmiOS.version.minor + '.' + telmiOS.telmiOS.version.fix + (telmiOS.telmiOS.version.suffix ? '-' + telmiOS.telmiOS.version.suffix : ''),
+    onTelmiOSCategories = useCallback(
+      () => {
+        addModal(
+          (key) => {
+            const modal = <ModalTelmiOSCategories key={key}
+                                                  telmiOS={telmiOS}
+                                                  onClose={() => rmModal(modal)}/>
+            return modal
+          }
+        )
+      },
+      [telmiOS, addModal, rmModal]
+    ),
     onTelmiOSParams = useCallback(
       () => {
         addModal(
@@ -52,7 +68,7 @@ function TelmiOSDetected ({telmiOS, onTransfer, children}) {
     <div className={styles.telmiOS}>
       <h2 className={styles.telmiOSTitle}>
         <span className={styles.telmiOSTitleText}>
-          {telmiOS.telmiOS.label + ' v' + telmiOS.telmiOS.version.major + '.' + telmiOS.telmiOS.version.minor + '.' + telmiOS.telmiOS.version.fix}
+          {telmiOS.telmiOS.label + ' v' + versionLabel}
           {
             telmiOS.diskusage !== null &&
             <span className={styles.telmiOSTitleFreeSpace}>
@@ -61,6 +77,9 @@ function TelmiOSDetected ({telmiOS, onTransfer, children}) {
           }
         </span>
         <span className={styles.telmiOSTitleIcons}>
+            <ButtonIconGrip className={styles.telmiOSTitleIcon}
+                            title={getLocale('telmios-categories')}
+                            onClick={onTelmiOSCategories}/>
             <ButtonIconGear className={styles.telmiOSTitleIcon}
                             title={getLocale('telmios-parameters')}
                             onClick={onTelmiOSParams}/>
